@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -133,13 +133,11 @@ def api_decrypt(req: DecryptRequest) -> dict[str, object]:
 
 
 # ---------------------------------------------------------------------------
-# Static Frontend Serving (Local Uvicorn + Vercel CDN Promotion)
+# Static Frontend Serving (Local Uvicorn + Vercel Edge CDN Promotion)
+# Note: Do NOT declare an explicit @app.get("/") route—Vercel promotes `public/`
+# to the Edge CDN and strips `public/` from the serverless bundle, while locally
+# `StaticFiles(..., html=True)` automatically serves `public/index.html` at `/`.
 # ---------------------------------------------------------------------------
-
-@app.get("/", include_in_schema=False)
-def serve_index() -> FileResponse:
-    return FileResponse(PUBLIC_DIR / "index.html")
-
 
 if PUBLIC_DIR.exists():
     app.mount("/", StaticFiles(directory=str(PUBLIC_DIR), html=True), name="public")

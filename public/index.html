@@ -92,7 +92,7 @@
         <div id="no-iv-warning-banner" class="security-warning-banner" role="alert" hidden>
           <div>
             <strong>SECURITY WARNING — DETERMINISTIC NO-IV MODE ACTIVE:</strong>
-            Omitting the random 16-byte Initialization Vector sets <code class="mono">IV = 00…00</code> (equivalent to raw ECB on single blocks). Encrypting the same message twice with the same key will always produce identical ciphertext, leaking plaintext patterns to attackers. Use strictly to reproduce textbook &amp; NIST FIPS-197 worked examples (such as <code class="mono">GITO &amp; PRECIOUS!</code> or <code class="mono">HELLO WORLD</code>).
+            Omitting the random 16-byte Initialization Vector sets <code class="mono">IV = 00…00</code>  (equivalent to raw ECB on single blocks). Encrypting the same message twice with the same key will always produce identical ciphertext, leaking plaintext patterns to attackers. Use strictly to reproduce textbook &amp; NIST FIPS-197 worked examples (such as <code class="mono">GITO &amp; PRECIOUS!</code> or <code class="mono">HELLO WORLD</code>).
           </div>
           <button type="button" class="btn-mini" onclick="setUseIv(true)">Restore Random IV</button>
         </div>
