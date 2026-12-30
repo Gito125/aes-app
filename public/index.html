@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Encryption Standard — Interactive Implementation &amp; State Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- ===================================================================
+         1. EDITORIAL HEADER & SEAMLESS VIEW SWITCHER
+         =================================================================== -->
+    <header class="editorial-header">
+      <div class="header-meta-bar">
+        <span class="micro-label">NIST FIPS 197 • SP 800-38A / 38D • LIVE SPECIFICATION</span>
+        <div class="schedule-badges">
+          <span id="engine-health-pill" class="engine-status-pill" title="Backend execution powered by Python FastAPI + PyCryptodome">
+            <span class="status-dot"></span>
+            <span id="engine-health-text">PYTHON PYCRYPTODOME • READY</span>
+          </span>
+          <span class="micro-label mono">BLOCK SIZE = 128 BITS (16 BYTES)</span>
+        </div>
+      </div>
+
+      <div class="header-title-row">
+        <div class="title-block">
+          <h1 class="monograph-title">
+            Advanced Encryption Standard — Interactive Implementation &amp; State Explorer
+          </h1>
+          <p class="monograph-subtitle">
+            An interactive mathematical monograph on the Rijndael block cipher over
+            <em>GF(2<sup>8</sup>)</em>, examining column-major state transitions
+            <em>s<sub>r,c</sub></em> across
+            <em id="header-rounds-formula">N<sub>r</sub> = 10</em>
+            key-scheduled rounds.
+          </p>
+        </div>
+
+        <nav class="view-nav" aria-label="Application Views">
+          <button id="nav-btn-workbench" type="button" class="view-nav-btn is-active" onclick="switchAppView('workbench')">
+            01. Live Workbench
+          </button>
+          <button id="nav-btn-monograph" type="button" class="view-nav-btn" onclick="switchAppView('monograph')">
+            02. Mathematical Monograph
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         VIEW 01: LIVE CRYPTOGRAPHIC WORKBENCH
+         =================================================================== -->
+    <main id="view-workbench" class="view-pane">
+
+      <!-- 2. CONTROL & SECRET KEY DECK -->
+      <section aria-label="Cipher Mode and Secret Key Controls" class="specimen-card control-deck">
+        <div class="mode-schedule-row">
+          <div class="schedule-badges" style="gap: 12px;">
+            <div role="tablist" aria-label="AES Mode of Operation" class="segmented-group">
+              <button id="mode-btn-cbc" role="tab" aria-selected="true" type="button" class="seg-btn is-active" onclick="setCipherMode('CBC')">
+                Mode I: Cipher Block Chaining [CBC + PKCS#7]
+              </button>
+              <button id="mode-btn-gcm" role="tab" aria-selected="false" type="button" class="seg-btn" onclick="setCipherMode('GCM')">
+                Mode II: Galois/Counter Mode [GCM + GHASH]
+              </button>
+            </div>
+
+            <!-- Optional IV Switch for CBC Mode (Secure Random IV vs Deterministic Zero-IV Textbook Mode) -->
+            <div id="cbc-iv-toggle-wrap" class="iv-option-group" role="group" aria-label="CBC Initialization Vector Option">
+              <button id="iv-btn-random" type="button" class="iv-opt-btn is-active" onclick="setUseIv(true)">
+                Random 16B IV (Secure)
+              </button>
+              <button id="iv-btn-omit" type="button" class="iv-opt-btn is-danger" onclick="setUseIv(false)">
+                Omit IV (Textbook Demo)
+              </button>
+            </div>
+          </div>
+
+          <div class="schedule-badges">
+            <span class="micro-label">Key Schedule:</span>
+            <span id="badge-nr" class="tech-badge mono">Nr = 10 Rounds</span>
+            <span id="badge-nk" class="tech-badge mono">Nk = 4 (128-bit)</span>
+          </div>
+        </div>
+
+        <!-- Prominent Security Warning When User Disables Random IV -->
+        <div id="no-iv-warning-banner" class="security-warning-banner" role="alert" hidden>
+          <div>
+            <strong>SECURITY WARNING — DETERMINISTIC NO-IV MODE ACTIVE:</strong>
+            Omitting the random 16-byte Initialization Vector sets <code class="mono">IV = 00…00</code> (equivalent to raw ECB on single blocks). Encrypting the same message twice with the same key will always produce identical ciphertext, leaking plaintext patterns to attackers. Use strictly to reproduce textbook &amp; NIST FIPS-197 worked examples (such as <code class="mono">GITO &amp; PRECIOUS!</code> or <code class="mono">HELLO WORLD</code>).
+          </div>
+          <button type="button" class="btn-mini" onclick="setUseIv(true)">Restore Random IV</button>
+        </div>
+
+        <!-- Secret Key Input Bar (Strictly Zero Hard-Coded Keys — Exact 40px Baseline) -->
+        <div class="key-deck-grid">
+          <div class="field-stack">
+            <div class="field-label-row">
+              <label for="secret-key-input" class="micro-label ink">
+                Secret Cipher Key (128-Bit Minimum • Zero Hard-Coded Keys)
+              </label>
+              <span id="key-byte-status" class="micro-label mono">
+                0 / 16 BYTES (0 BITS)
+              </span>
+            </div>
+
+            <div id="key-input-shell" class="key-input-shell">
+              <div class="inline-enc-switch" role="group" aria-label="Secret Key Encoding">
+                <button id="key-enc-utf8" type="button" class="mini-switch-btn is-active" onclick="setKeyEncoding('UTF-8')">
+                  UTF-8
+                </button>
+                <button id="key-enc-hex" type="button" class="mini-switch-btn" onclick="setKeyEncoding('HEX')">
+                  HEX
+                </button>
+              </div>
+              <input
+                id="secret-key-input"
+                type="text"
+                value=""
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter 16, 24, or 32-byte secret key (or click Sample Random Key)..."
+                oninput="onKeyInput()"
+                class="key-text-input mono"
+              >
+              <div class="key-progress-track" aria-hidden="true">
+                <div id="key-progress-fill" class="key-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Bit-Length Ruler -->
+          <div class="field-stack">
+            <div class="field-label-row">
+              <span class="micro-label">Key Bit-Length Ruler</span>
+            </div>
+            <div role="group" aria-label="Target AES Key Bit Length" class="segmented-group key-ruler-group">
+              <button id="bit-btn-128" type="button" class="seg-btn is-active mono" onclick="setKeyBits(128)">128</button>
+              <button id="bit-btn-192" type="button" class="seg-btn mono" onclick="setKeyBits(192)">192</button>
+              <button id="bit-btn-256" type="button" class="seg-btn mono" onclick="setKeyBits(256)">256</button>
+            </div>
+          </div>
+
+          <!-- CSPRNG Sample Random Key + Clear Key -->
+          <div class="field-stack">
+            <div class="field-label-row" aria-hidden="true">
+              <span class="micro-label">&nbsp;</span>
+            </div>
+            <div class="key-action-pair">
+              <button id="sample-key-btn" type="button" class="btn-outline key-sample-btn" onclick="sampleRandomKey()">
+                Sample Random Key
+              </button>
+              <button id="clear-key-btn" type="button" class="btn-outline key-clear-btn" onclick="clearSecretKey()" title="Clear secret key field">
+                Clear Key
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Archival Validation Notice (Hidden when clean) -->
+        <div id="workbench-error-banner" class="validation-notice" role="alert" hidden>
+          <span id="workbench-error-text"></span>
+          <button type="button" class="btn-mini" onclick="hideErrorBanner()">Dismiss</button>
+        </div>
+      </section>
+
+      <!-- 3. SYMMETRICAL DUAL SPECIMEN STAGE WITH CENTER PIPE BRIDGE -->
+      <section aria-label="Encryption and Decryption Workspace" class="dual-stage-grid">
+
+        <!-- PANEL I: PLAINTEXT -> ENCRYPTION -->
+        <article class="stage-card">
+          <div class="stage-top">
+            <header class="card-header-row">
+              <h2 class="section-heading">I. Plaintext → Encryption</h2>
+              <span id="pt-byte-count" class="micro-label mono">27 BYTES</span>
+            </header>
+
+            <div class="toolbar-row">
+              <div role="tablist" aria-label="Plaintext representation" class="format-tabs">
+                <button type="button" data-pt-tab="UTF-8" class="fmt-tab is-active" onclick="setPlaintextTab('UTF-8')">UTF-8</button>
+                <button type="button" data-pt-tab="HEX" class="fmt-tab" onclick="setPlaintextTab('HEX')">Hexadecimal</button>
+                <button type="button" data-pt-tab="B64" class="fmt-tab" onclick="setPlaintextTab('B64')">Base64</button>
+                <button type="button" data-pt-tab="BIN" class="fmt-tab" onclick="setPlaintextTab('BIN')">Binary</button>
+              </div>
+
+              <div class="output-actions">
+                <span class="micro-label mono" title="Interactive state explorer cap to keep telemetry instant">MAX 8 KB</span>
+                <input id="pt-file-input" type="file" accept=".txt,.hex,.b64,.bin,.json,text/plain" hidden onchange="importFileTo('pt', this)">
+                <button type="button" class="btn-mini" onclick="document.getElementById('pt-file-input').click()">Import File</button>
+              </div>
+            </div>
+
+            <textarea
+              id="plaintext-input"
+              rows="4"
+              spellcheck="false"
+              placeholder="Enter plaintext message or import a .txt specimen..."
+              oninput="onPlaintextInput()"
+              class="specimen-textarea mono"
+            >Good morning, FIPS-197 AES!</textarea>
+
+            <div class="action-status-row">
+              <button id="encrypt-btn" type="button" class="btn-primary" onclick="runEncrypt()">
+                Encrypt Specimen
+              </button>
+              <span id="encrypt-status-note" class="micro-label mono">READY</span>
+            </div>
+          </div>
+
+          <!-- Encrypted Output Sub-Panel -->
+          <div class="output-subpanel">
+            <div class="toolbar-row">
+              <span class="micro-label ink">Encrypted Wire Output</span>
+              <div class="output-actions">
+                <div role="tablist" aria-label="Encrypted output representation" class="format-tabs">
+                  <button type="button" data-enc-out-tab="HEX" class="fmt-tab is-active" onclick="setEncOutTab('HEX')">Hexadecimal</button>
+                  <button type="button" data-enc-out-tab="B64" class="fmt-tab" onclick="setEncOutTab('B64')">Base64</button>
+                  <button type="button" data-enc-out-tab="BIN" class="fmt-tab" onclick="setEncOutTab('BIN')">Binary</button>
+                </div>
+                <button type="button" class="btn-mini" onclick="copyElementText('encrypted-output-box', this)">Copy</button>
+                <button type="button" class="btn-mini" onclick="downloadOutput('encrypted', this)">Download</button>
+              </div>
+            </div>
+
+            <pre id="encrypted-output-box" class="output-well is-placeholder">Run Encrypt Specimen to compute authenticated or block-chained ciphertext bytes.</pre>
+
+            <div class="wire-caption">
+              <span id="wire-structure-note">Wire Format: 16B Random IV || Chained Ciphertext Blocks</span>
+              <span id="wire-total-octets" class="mono">0 BYTES</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CENTER PIPE BRIDGE + CLEAR INPUTS -->
+        <div class="pipe-bridge">
+          <div class="pipe-rule-v" aria-hidden="true"></div>
+          <div class="pipe-rule-h" aria-hidden="true"></div>
+          <div class="pipe-actions-stack">
+            <button id="pipe-btn" type="button" class="pipe-btn" onclick="pipeToDecrypt()">
+              Pipe to Decrypt <span class="pipe-arrow-desktop">→</span><span class="pipe-arrow-mobile">↓</span>
+            </button>
+            <button id="clear-inputs-btn" type="button" class="pipe-clear-btn" onclick="clearWorkspaceInputs()">
+              Clear Inputs
+            </button>
+          </div>
+          <div class="pipe-rule-v" aria-hidden="true"></div>
+          <div class="pipe-rule-h" aria-hidden="true"></div>
+        </div>
+
+        <!-- PANEL II: CIPHERTEXT -> DECRYPTION & VERIFICATION -->
+        <article class="stage-card">
+          <div class="stage-top">
+            <header class="card-header-row">
+              <h2 class="section-heading">II. Ciphertext → Decryption &amp; Verification</h2>
+              <span id="ct-byte-count" class="micro-label mono">0 BYTES</span>
+            </header>
+
+            <div class="toolbar-row">
+              <div role="tablist" aria-label="Ciphertext input representation" class="format-tabs">
+                <button type="button" data-ct-tab="HEX" class="fmt-tab is-active" onclick="setCiphertextTab('HEX')">Hexadecimal</button>
+                <button type="button" data-ct-tab="B64" class="fmt-tab" onclick="setCiphertextTab('B64')">Base64</button>
+                <button type="button" data-ct-tab="BIN" class="fmt-tab" onclick="setCiphertextTab('BIN')">Binary</button>
+              </div>
+
+              <div class="output-actions">
+                <input id="ct-file-input" type="file" accept=".txt,.hex,.b64,.bin,.json,text/plain" hidden onchange="importFileTo('ct', this)">
+                <button type="button" class="btn-mini" onclick="document.getElementById('ct-file-input').click()">Import File</button>
+              </div>
+            </div>
+
+            <textarea
+              id="ciphertext-input"
+              rows="4"
+              spellcheck="false"
+              placeholder="Paste wire payload (Hex, Base64, or Binary) or click Pipe to Decrypt..."
+              oninput="onCiphertextInput()"
+              class="specimen-textarea mono"
+            ></textarea>
+
+            <div class="action-status-row">
+              <button id="decrypt-btn" type="button" class="btn-primary" onclick="runDecrypt()">
+                Decrypt &amp; Verify
+              </button>
+              <div id="verification-banner" role="status" class="tech-badge mono">
+                AWAITING CIPHERTEXT
+              </div>
+            </div>
+          </div>
+
+          <!-- Recovered Plaintext Sub-Panel -->
+          <div class="output-subpanel">
+            <div class="toolbar-row">
+              <span class="micro-label ink">Recovered Plaintext</span>
+              <div class="output-actions">
+                <div role="tablist" aria-label="Recovered plaintext representation" class="format-tabs">
+                  <button type="button" data-rec-tab="UTF-8" class="fmt-tab is-active" onclick="setRecoveredTab('UTF-8')">UTF-8</button>
+                  <button type="button" data-rec-tab="HEX" class="fmt-tab" onclick="setRecoveredTab('HEX')">Hexadecimal</button>
+                  <button type="button" data-rec-tab="B64" class="fmt-tab" onclick="setRecoveredTab('B64')">Base64</button>
+                  <button type="button" data-rec-tab="BIN" class="fmt-tab" onclick="setRecoveredTab('BIN')">Binary</button>
+                </div>
+                <button type="button" class="btn-mini" onclick="copyElementText('recovered-output-box', this)">Copy</button>
+                <button type="button" class="btn-mini" onclick="downloadOutput('recovered', this)">Download</button>
+              </div>
+            </div>
+
+            <pre id="recovered-output-box" class="output-well is-placeholder">Decrypted plaintext will appear here upon cryptographic verification.</pre>
+
+            <div class="wire-caption">
+              <span id="recovered-meta-note">Symmetric recovery via inverse Rijndael key schedule</span>
+              <span id="recovered-total-octets" class="mono">0 BYTES</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 4. SECTION III: MATHEMATICAL TELEMETRY & 4x4 COLUMN-MAJOR STATE MATRIX -->
+      <section aria-label="Mathematical Telemetry and Block State Matrix" class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">III. Mathematical Telemetry &amp; Block State Matrix</h2>
+            <p class="telemetry-subtitle">
+              Column-major 4 × 4 byte state array (s<sub>r,c</sub> = in[r + 4c]) and byte-level padding, nonce, and GHASH tag inspection.
+            </p>
+          </div>
+
+          <button id="tamper-btn" type="button" class="btn-vermilion" onclick="simulateOneBitTamper()">
+            Simulate 1-Bit Tamper (⊕ 0x01)
+          </button>
+        </header>
+
+        <div class="telemetry-body-grid">
+          <!-- LEFT: 4x4 Column-Major State Matrix -->
+          <div class="matrix-panel">
+            <div class="matrix-controls-bar">
+              <div class="inline-enc-switch" style="border: 1px solid var(--outer-ink); border-radius: 2px;">
+                <button id="matrix-src-pt" type="button" class="mini-switch-btn is-active" style="padding: 4px 9px;" onclick="setMatrixSource('plaintext')">
+                  Plaintext State
+                </button>
+                <button id="matrix-src-ct" type="button" class="mini-switch-btn" style="padding: 4px 9px;" onclick="setMatrixSource('ciphertext')">
+                  Ciphertext State
+                </button>
+              </div>
+
+              <div id="matrix-block-pills" role="tablist" aria-label="Block Selector" class="block-pills-scroll">
+                <button type="button" class="block-pill-btn is-active" onclick="selectMatrixBlock(0)">Block 0</button>
+              </div>
+            </div>
+
+            <div class="matrix-col-headers">
+              <span class="micro-label mono">c0</span>
+              <span class="micro-label mono">c1</span>
+              <span class="micro-label mono">c2</span>
+              <span class="micro-label mono">c3</span>
+            </div>
+
+            <div class="matrix-stage-wrap">
+              <div class="matrix-row-headers">
+                <span class="matrix-row-label mono">r0</span>
+                <span class="matrix-row-label mono">r1</span>
+                <span class="matrix-row-label mono">r2</span>
+                <span class="matrix-row-label mono">r3</span>
+              </div>
+
+              <div id="state-matrix-grid" class="matrix-brackets">
+                <!-- Populated dynamically in column-major order -->
+              </div>
+            </div>
+
+            <div class="matrix-footer-row">
+              <span class="math-var" style="font-size: 14.5px;">s[r, c] = in[r + 4c] &nbsp;|&nbsp; 0 ≤ r, c &lt; 4</span>
+              <span id="matrix-source-label" class="micro-label mono">PLAINTEXT BLOCK 0</span>
+            </div>
+          </div>
+
+          <!-- RIGHT: Dissected Byte Telemetry -->
+          <div class="telemetry-rows-stack">
+            <!-- (a) IV or Nonce -->
+            <div class="telemetry-box">
+              <div class="toolbar-row">
+                <span id="telemetry-iv-label" class="micro-label ink">(a) 16-Byte Initialization Vector (IV)</span>
+                <span id="telemetry-iv-pill" class="tech-badge mono">128-BIT CSPRNG IV</span>
+              </div>
+              <div id="telemetry-iv-octets" class="octet-stream"></div>
+            </div>
+
+            <!-- (b) Plaintext & PKCS#7 Padding Bytes -->
+            <div class="telemetry-box">
+              <div class="toolbar-row">
+                <span id="telemetry-pt-label" class="micro-label ink">(b) Padded Plaintext Bytes</span>
+                <div class="schedule-badges">
+                  <span class="tech-badge">DATA BYTE</span>
+                  <span id="pkcs7-legend-pill" class="tech-badge vermilion">PKCS#7 PADDING</span>
+                </div>
+              </div>
+              <div id="telemetry-padded-octets" class="octet-stream"></div>
+            </div>
+
+            <!-- (c) Ciphertext 16-Byte Blocks + GCM GHASH Tag -->
+            <div class="telemetry-box">
+              <div class="toolbar-row">
+                <span class="micro-label ink">(c) 16-Byte Ciphertext Blocks (B0, B1…)</span>
+                <span id="telemetry-ct-pill" class="tech-badge cobalt mono">CBC CHAINED</span>
+              </div>
+              <div id="telemetry-ct-blocks" class="field-stack">
+                <span class="micro-label">Encrypt specimen to inspect 16-byte ciphertext blocks via PyCryptodome.</span>
+              </div>
+
+              <!-- GCM 128-Bit GHASH Tag Row -->
+              <div id="telemetry-gcm-tag-row" class="gcm-tag-subsection" hidden>
+                <div class="toolbar-row">
+                  <span class="micro-label" style="color: var(--emerald-ink);">(d) GCM 128-Bit GHASH Authentication Tag (T)</span>
+                  <span class="tech-badge emerald mono">16 BYTES • GF(2^128)</span>
+                </div>
+                <div id="telemetry-gcm-tag-octets" class="octet-stream"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         VIEW 02: MATHEMATICAL MONOGRAPH & PYCRYPTODOME CODE REFERENCE
+         =================================================================== -->
+    <section id="view-monograph" class="view-pane" hidden aria-label="AES Mathematical Monograph and Code Guide">
+
+      <!-- Prologue: Two-Layer Intuitive Introduction & Essential Vocabulary -->
+      <article class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">Prologue. AES in Plain Terms &amp; Essential Cryptographic Vocabulary</h2>
+            <p class="telemetry-subtitle">
+              Following a two-layer exposition: first the intuitive mental model for any reader, then the exact NIST FIPS-197 mathematics.
+            </p>
+          </div>
+          <button type="button" class="btn-outline" onclick="switchAppView('workbench')">
+            Return to Live Workbench →
+          </button>
+        </header>
+
+        <div class="monograph-grid-2">
+          <div class="field-stack" style="gap: 12px;">
+            <span class="layer-tag">Layer 1 • Plain-English Intuition</span>
+            <p class="prose-text">
+              <strong>AES (Advanced Encryption Standard)</strong> is a <em>symmetric</em> cipher: think of it as a mathematical
+              <strong>locked strongbox</strong> where the exact same secret key both locks (encrypts) a readable message
+              (<em>plaintext</em>) into unreadable bytes (<em>ciphertext</em>) and unlocks (decrypts) it back.
+            </p>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Unlike simple letter-swapping puzzles, AES repeatedly scrambles binary data across 10, 12, or 14 rounds to achieve three properties:
+              <br>• <strong>Confusion:</strong> Hides any algebraic relationship between the secret key and the ciphertext (via the non-linear S-Box).
+              <br>• <strong>Diffusion:</strong> Spreads every single input bit across the entire 128-bit block (via row shifts and column mixing).
+              <br>• <strong>Avalanche Effect:</strong> Changing just <em>one bit</em> of plaintext or key flips roughly half of all output bits unpredictably.
+            </p>
+          </div>
+
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Everyday Locked-Box Analogy</th>
+                  <th>Cryptographic Term in AES</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Readable letter placed inside the box</td>
+                  <td><strong>Plaintext</strong> (<em class="math-var">P</em>)</td>
+                </tr>
+                <tr>
+                  <td>Scrambled contents visible during transit</td>
+                  <td><strong>Ciphertext</strong> (<em class="math-var">C</em>)</td>
+                </tr>
+                <tr>
+                  <td>Internal mechanical tumblers &amp; gears</td>
+                  <td><strong>AES Round Transformations</strong> (<em class="math-var">E<sub>K</sub></em>)</td>
+                </tr>
+                <tr>
+                  <td>Shared physical key held by sender &amp; receiver</td>
+                  <td><strong>Symmetric Secret Key</strong> (<em class="math-var">K</em> — 128, 192, or 256 bits)</td>
+                </tr>
+                <tr>
+                  <td>Tamper-evident wax seal on the locked box</td>
+                  <td><strong>GHASH Authentication Tag</strong> (<em class="math-var">T</em> in GCM mode)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Important Note on Bytes vs. Octets + Plain-English Glossary -->
+        <div class="math-display" style="border-left-color: var(--outer-ink); font-size: 14.5px; line-height: 1.6;">
+          <strong style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">Important Standards Note — Bytes vs. Octets:</strong>
+          Throughout this interface and Python's <code class="mono">PyCryptodome</code> library, data lengths are displayed in <strong>Bytes</strong> (<code class="mono">1 Byte = 8 Bits = 2 Hex Digits</code>). When reading official cryptographic standards such as <strong>NIST FIPS 197</strong>, <strong>SP 800-38A/38D</strong>, or IETF RFCs, you will frequently encounter the word <strong>&ldquo;Octet&rdquo;</strong> instead of &ldquo;Byte.&rdquo; Historically, 1960s–1970s computers occasionally used 6-, 7-, or 9-bit bytes, so standards bodies adopted <em>octet</em> (<em>octo</em> = strictly 8 bits) to avoid ambiguity. In all modern computing, <strong>1 Byte and 1 Octet are 100% identical (8 bits)</strong>—for example, a 128-bit AES block is both <strong>16 Bytes</strong> and <strong>16 Octets</strong>.
+        </div>
+
+        <div class="field-stack" style="gap: 10px; padding-top: 4px;">
+          <span class="micro-label ink">Essential Cryptographic Terms Elaborated</span>
+          <div class="glossary-grid">
+            <div class="glossary-card">
+              <span class="glossary-term">Byte / Octet (8 Bits)</span>
+              <p class="prose-text prose-muted" style="font-size: 14px;">
+                An exact <strong>8-bit unit</strong> written as two hexadecimal digits (<code class="mono">00</code> to <code class="mono">FF</code>, e.g., <code class="mono">'G' = 0x47 = 01000111₂</code>). Every cell in the AES State matrix holds 1 byte.
+              </p>
+            </div>
+
+            <div class="glossary-card">
+              <span class="glossary-term">128-Bit Block &amp; State (s<sub>r,c</sub>)</span>
+              <p class="prose-text prose-muted" style="font-size: 14px;">
+                AES never encrypts a whole paragraph at once; it slices data into <strong>16-byte (128-bit) blocks</strong>. Each block sits in a 4 × 4 grid of bytes called the <strong>State</strong>, filled top-to-bottom, column-by-column.
+              </p>
+            </div>
+
+            <div class="glossary-card">
+              <span class="glossary-term">IV vs. Nonce (Freshness)</span>
+              <p class="prose-text prose-muted" style="font-size: 14px;">
+                An <strong>Initialization Vector (IV)</strong> (16 random bytes in CBC) or <strong>Nonce</strong> (&ldquo;number used once&rdquo;, 12 bytes in GCM) ensures encrypting the same message twice produces completely different ciphertexts. It is public and travels with the ciphertext.
+              </p>
+            </div>
+
+            <div class="glossary-card">
+              <span class="glossary-term">PKCS#7 Padding</span>
+              <p class="prose-text prose-muted" style="font-size: 14px;">
+                If a block mode like CBC receives 11 bytes (<code class="mono">HELLO WORLD</code>), 5 bytes are missing to reach 16, so PKCS#7 appends five <code class="mono">05</code> bytes. If already a multiple of 16, it appends sixteen <code class="mono">10</code> bytes so unpadding is always exact.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Chapter I: Architecture, Block Size, Key Schedule -->
+      <article class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">I. Rijndael Block Architecture, Column-Major State &amp; Key Schedule</h2>
+            <p class="telemetry-subtitle">
+              How 16 input bytes fill the 4 × 4 State matrix and how the secret key expands into N<sub>r</sub> + 1 round keys.
+            </p>
+          </div>
+          <span class="layer-tag math">Layer 2 • Architecture &amp; Equations</span>
+        </header>
+
+        <div class="monograph-grid-2">
+          <div class="field-stack" style="gap: 14px;">
+            <p class="prose-text">
+              Given a 16-byte input block <em class="math-var">P = (p<sub>0</sub>, p<sub>1</sub>, …, p<sub>15</sub>)</em>, AES populates the 4 × 4
+              <strong>State matrix</strong> in <em>column-major order</em> (down column 0 first, then column 1, 2, and 3):
+            </p>
+
+            <div class="math-display">
+              <div class="math-eq-row">
+                <em>State</em> &nbsp;=&nbsp;
+                <span class="inline-matrix">
+                  <span>p₀</span><span>p₄</span><span>p₈</span><span>p₁₂</span>
+                  <span>p₁</span><span>p₅</span><span>p₉</span><span>p₁₃</span>
+                  <span>p₂</span><span>p₆</span><span>p₁₀</span><span>p₁₄</span>
+                  <span>p₃</span><span>p₇</span><span>p₁₁</span><span>p₁₅</span>
+                </span>
+                &nbsp;&nbsp;where&nbsp;&nbsp;
+                <em>s<sub>r,c</sub> = p<sub>r + 4c</sub></em> &nbsp;(0 ≤ <em>r, c</em> &lt; 4)
+              </div>
+            </div>
+
+            <div class="spec-table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>AES Version</th>
+                    <th>Key Size</th>
+                    <th>Key Words (N<sub>k</sub>)</th>
+                    <th>Rounds (N<sub>r</sub>)</th>
+                    <th>Expanded Words</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>AES-128</strong></td>
+                    <td>128 bits (16 bytes)</td>
+                    <td>4 words</td>
+                    <td>10 rounds</td>
+                    <td>44 words (11 keys)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AES-192</strong></td>
+                    <td>192 bits (24 bytes)</td>
+                    <td>6 words</td>
+                    <td>12 rounds</td>
+                    <td>52 words (13 keys)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AES-256</strong></td>
+                    <td>256 bits (32 bytes)</td>
+                    <td>8 words</td>
+                    <td>14 rounds</td>
+                    <td>60 words (15 keys)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="field-stack" style="gap: 12px;">
+            <span class="micro-label ink">Key Expansion Schedule (RotWord • SubWord • Rcon)</span>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              <strong>Intuition:</strong> Reusing the same key in every round would let attackers exploit round symmetry. Instead, key expansion derives 32-bit words <em class="math-var">W<sub>0</sub> … W<sub>4(N<sub>r</sub>+1)−1</sub></em> recursively:
+            </p>
+
+            <div class="math-display">
+              <em>W<sub>i</sub></em> = <em>W<sub>i − N<sub>k</sub></sub></em> ⊕ <em>g</em>(<em>W<sub>i − 1</sub></em>) &nbsp;&nbsp;&nbsp;if <em>i</em> ≡ 0 (mod <em>N<sub>k</sub></em>)<br>
+              <em>W<sub>i</sub></em> = <em>W<sub>i − N<sub>k</sub></sub></em> ⊕ <em>W<sub>i − 1</sub></em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if <em>i</em> ≢ 0 (mod <em>N<sub>k</sub></em>)<br>
+              <span style="display:inline-block; margin-top:6px;">
+                <em>g</em>(<em>W</em>) = <span class="math-mono">SubWord(RotWord(</span><em>W</em><span class="math-mono">))</span> ⊕ [<span class="math-mono">Rcon</span><sub><em>i / N<sub>k</sub></em></sub>, <span class="math-mono">00, 00, 00</span>]
+              </span>
+            </div>
+
+            <div class="spec-table-wrap">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Round (i/4)</th>
+                    <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Rcon (Hex)</strong></td>
+                    <td>01</td><td>02</td><td>04</td><td>08</td><td>10</td><td>20</td><td>40</td><td>80</td><td>1B</td><td>36</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="prose-text prose-muted" style="font-size: 14px;">
+              <strong>Why Round N<sub>r</sub> omits MixColumns:</strong> Nothing follows the final round except <code class="mono">AddRoundKey</code>. Because <code class="mono">MixColumns</code> uses no secret key, an attacker could invert it without knowing the key—and omitting it makes encryption and decryption structurally symmetric.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Chapter II: Interactive 16x16 S-Box & Round Transformations -->
+      <article class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">II. The Four Round Transformations &amp; Interactive FIPS-197 S-Box</h2>
+            <p class="telemetry-subtitle">
+              Confusion and diffusion over the finite Galois Field GF(2<sup>8</sup>) modulo m(x) = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1 (0x11B).
+            </p>
+          </div>
+          <span class="tech-badge cobalt mono">CLICK ANY BYTE CELL TO INSPECT</span>
+        </header>
+
+        <!-- 1. Interactive SubBytes S-Box -->
+        <div class="sbox-layout">
+          <div class="sbox-scroll">
+            <table id="interactive-sbox-table" class="sbox-table" aria-label="NIST FIPS 197 Substitution Box">
+              <!-- Populated by app.js -->
+            </table>
+          </div>
+
+          <aside class="sbox-inspector-card">
+            <span class="micro-label ink">1. SubBytes Non-Linear Inspector</span>
+            <p class="prose-text prose-muted" style="font-size: 14px;">
+              Replaces every State byte independently via multiplicative inversion in <em class="math-var">GF(2<sup>8</sup>)</em> followed by the affine bit-mixing transform <em class="math-var">s<sub>i</sub> = b<sub>i</sub> ⊕ b<sub>(i+4) mod 8</sub> ⊕ b<sub>(i+5) mod 8</sub> ⊕ b<sub>(i+6) mod 8</sub> ⊕ b<sub>(i+7) mod 8</sub> ⊕ c<sub>i</sub></em> (<code class="mono">c = 0x63</code>).
+            </p>
+
+            <div class="telemetry-box" style="background: var(--specimen-white);">
+              <div class="toolbar-row">
+                <span class="micro-label">Input Byte (x)</span>
+                <span id="sbox-in-hex" class="tech-badge mono">0x53</span>
+              </div>
+              <div id="sbox-in-bin" class="micro-label mono">Binary: 01010011 (Row 5, Col 3)</div>
+            </div>
+
+            <div class="telemetry-box" style="background: var(--specimen-white);">
+              <div class="toolbar-row">
+                <span class="micro-label">GF(2^8) Inverse (x⁻¹)</span>
+                <span id="sbox-inv-hex" class="tech-badge mono">0xCA</span>
+              </div>
+              <div id="sbox-inv-bin" class="micro-label mono">Binary: 11001010</div>
+            </div>
+
+            <div class="telemetry-box" style="background: var(--specimen-white); border-color: var(--blueprint-cobalt);">
+              <div class="toolbar-row">
+                <span class="micro-label ink">Affine Output S(x)</span>
+                <span id="sbox-out-hex" class="tech-badge cobalt mono">0xED</span>
+              </div>
+              <div id="sbox-out-bin" class="micro-label mono">Binary: 11101101 (⊕ 0x63)</div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 2, 3, 4: ShiftRows, MixColumns + Step-by-Step Live GF(2^8) Multiplier, AddRoundKey -->
+        <div class="monograph-grid-2" style="padding-top: 8px;">
+          <div class="field-stack" style="gap: 12px;">
+            <span class="micro-label ink">2. ShiftRows (Cyclic Row Permutation) &amp; 4. AddRoundKey</span>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              <strong>ShiftRows</strong> cyclically rotates row <em class="math-var">r</em> left by <em class="math-var">r</em> positions (<em class="math-var">s'<sub>r,c</sub> = s<sub>r,(c+r) mod 4</sub></em>), dispersing each column's 4 bytes across all 4 columns:
+            </p>
+            <div class="shiftrows-grid">
+              <div class="shift-row-line">
+                <span class="micro-label">Row 0 (≪0)</span>
+                <span>[A0, A1, A2, A3]</span>
+                <span>→</span>
+                <strong>[A0, A1, A2, A3]</strong>
+              </div>
+              <div class="shift-row-line">
+                <span class="micro-label">Row 1 (≪1)</span>
+                <span>[B0, B1, B2, B3]</span>
+                <span>→</span>
+                <strong>[B1, B2, B3, B0]</strong>
+              </div>
+              <div class="shift-row-line">
+                <span class="micro-label">Row 2 (≪2)</span>
+                <span>[C0, C1, C2, C3]</span>
+                <span>→</span>
+                <strong>[C2, C3, C0, C1]</strong>
+              </div>
+              <div class="shift-row-line">
+                <span class="micro-label">Row 3 (≪3)</span>
+                <span>[D0, D1, D2, D3]</span>
+                <span>→</span>
+                <strong>[D3, D0, D1, D2]</strong>
+              </div>
+            </div>
+            <div class="math-display" style="font-size: 15px;">
+              <strong>4. AddRoundKey:</strong> &nbsp;<em>State<sub>new</sub> = State<sub>old</sub> ⊕ RoundKey<sub>r</sub></em>
+              <br><span style="font-size: 13.5px; color: var(--muted-ink);">Self-inverse property: (<em>A ⊕ B</em>) ⊕ <em>B</em> = <em>A</em>, so decryption applies the exact same XOR with round keys in reverse order.</span>
+            </div>
+          </div>
+
+          <div class="field-stack" style="gap: 12px;">
+            <span class="micro-label ink">3. MixColumns &amp; Step-by-Step GF(2^8) Field Multiplier</span>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Multiplies each column by a fixed circulant matrix over <em class="math-var">GF(2<sup>8</sup>)</em> (decryption <code class="mono">InvMixColumns</code> uses <code class="mono">0E, 0B, 0D, 09</code>). Addition is bitwise XOR (<code class="mono">⊕</code>); multiplication reduces modulo <em class="math-var">m(x) = x<sup>8</sup> + x<sup>4</sup> + x<sup>3</sup> + x + 1</em> (<code class="mono">0x11B</code>):
+            </p>
+
+            <div class="math-display">
+              <div class="math-eq-row">
+                <span class="inline-matrix cols-1">
+                  <span>s'₀</span><span>s'₁</span><span>s'₂</span><span>s'₃</span>
+                </span>
+                <span>=</span>
+                <span class="inline-matrix">
+                  <span>02</span><span>03</span><span>01</span><span>01</span>
+                  <span>01</span><span>02</span><span>03</span><span>01</span>
+                  <span>01</span><span>01</span><span>02</span><span>03</span>
+                  <span>03</span><span>01</span><span>01</span><span>02</span>
+                </span>
+                <span class="inline-matrix cols-1">
+                  <span>s₀</span><span>s₁</span><span>s₂</span><span>s₃</span>
+                </span>
+                <span style="font-size: 14px;">(over <em>GF</em>(2<sup>8</sup>) mod <code class="mono">0x11B</code>)</span>
+              </div>
+            </div>
+
+            <div class="gf-calc-row">
+              <span class="micro-label ink">Live GF(2^8) Product:</span>
+              <input id="gf-a" type="text" maxlength="2" value="12" class="gf-hex-input mono" oninput="updateGfProduct()" aria-label="First hex byte">
+              <span class="mono">•</span>
+              <input id="gf-b" type="text" maxlength="2" value="BF" class="gf-hex-input mono" oninput="updateGfProduct()" aria-label="Second hex byte">
+              <span class="mono">=</span>
+              <span id="gf-result" class="tech-badge cobalt mono">0x60 (01100000)</span>
+              <button type="button" class="btn-mini" onclick="setGfPreset('02', 'BF')">02•BF</button>
+              <button type="button" class="btn-mini" onclick="setGfPreset('12', 'BF')">12•BF</button>
+              <button type="button" class="btn-mini" onclick="setGfPreset('57', '13')">57•13</button>
+            </div>
+
+            <!-- Step-by-Step Polynomial & xtime Derivation -->
+            <div id="gf-derivation-steps" class="gf-steps-box" aria-live="polite">
+              <!-- Populated dynamically by updateGfProduct() -->
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Chapter III: All 3 Modes from Research Docx (CBC, CTR, GCM) + Single-Block Worked Example -->
+      <article class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">III. Modes of Operation (CBC, CTR, GCM) &amp; Complete Worked Specimen</h2>
+            <p class="telemetry-subtitle">
+              How the 128-bit AES block cipher secures arbitrary-length messages—plus the complete single-block verification specimen.
+            </p>
+          </div>
+          <span class="layer-tag math">SP 800-38A &amp; 38D</span>
+        </header>
+
+        <div class="monograph-grid-3">
+          <!-- 1. CBC -->
+          <div class="telemetry-box">
+            <div class="toolbar-row">
+              <span class="micro-label ink">1. CBC (Cipher Block Chaining)</span>
+              <span class="tech-badge cobalt mono">WORKBENCH MODE I</span>
+            </div>
+            <div class="math-display" style="font-size: 15px; padding: 10px 12px;">
+              <em>C<sub>i</sub></em> = <em>E<sub>K</sub></em>(<em>P<sub>i</sub></em> ⊕ <em>C<sub>i − 1</sub></em>), &nbsp;<em>C</em><sub>0</sub> = <em>IV</em><br>
+              <em>P<sub>i</sub></em> = <em>D<sub>K</sub></em>(<em>C<sub>i</sub></em>) ⊕ <em>C<sub>i − 1</sub></em>
+            </div>
+            <p class="prose-text prose-muted" style="font-size: 14px;">
+              <strong>Intuition:</strong> Chains each 16-byte block onto the previous ciphertext block (starting from a random 16-byte IV) so repeated plaintext patterns vanish. Requires <strong>PKCS#7 padding</strong> and provides confidentiality only (no built-in tamper MAC).
+            </p>
+          </div>
+
+          <!-- 2. CTR -->
+          <div class="telemetry-box">
+            <div class="toolbar-row">
+              <span class="micro-label ink">2. CTR (Counter Mode)</span>
+              <span class="tech-badge mono">KEYSTREAM FOUNDATION</span>
+            </div>
+            <div class="math-display" style="font-size: 15px; padding: 10px 12px;">
+              <em>C<sub>i</sub></em> = <em>P<sub>i</sub></em> ⊕ <em>E<sub>K</sub></em>(<em>Nonce</em> ∥ <em>Counter<sub>i</sub></em>)<br>
+              <em>P<sub>i</sub></em> = <em>C<sub>i</sub></em> ⊕ <em>E<sub>K</sub></em>(<em>Nonce</em> ∥ <em>Counter<sub>i</sub></em>)
+            </div>
+            <p class="prose-text prose-muted" style="font-size: 14px;">
+              <strong>Intuition:</strong> Turns AES into a parallelizable stream cipher by encrypting a Nonce + incrementing counter (<code class="mono">1, 2, 3…</code>) and XORing only as many keystream bits as the message needs—<strong>requiring zero padding</strong>, though still without authentication on its own.
+            </p>
+          </div>
+
+          <!-- 3. GCM -->
+          <div class="telemetry-box">
+            <div class="toolbar-row">
+              <span class="micro-label ink">3. GCM (Galois/Counter Mode)</span>
+              <span class="tech-badge emerald mono">WORKBENCH MODE II</span>
+            </div>
+            <div class="math-display" style="font-size: 15px; padding: 10px 12px;">
+              <em>H</em> = <em>E<sub>K</sub></em>(0<sup>128</sup>)<br>
+              <em>T</em> = GHASH<sub><em>H</em></sub>(<em>A, C</em>) ⊕ <em>E<sub>K</sub></em>(<em>J</em><sub>0</sub>)
+            </div>
+            <p class="prose-text prose-muted" style="font-size: 14px;">
+              <strong>Intuition:</strong> Combines <strong>CTR mode encryption</strong> (zero padding) with a polynomial MAC called <strong>GHASH</strong> over <em class="math-var">GF(2<sup>128</sup>)</em>. Delivers <strong>Confidentiality + Integrity + Authentication</strong>: any 1-bit tamper invalidates the 16-byte tag <em class="math-var">T</em>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Complete Worked Single-Block Verification Specimen from Docx Part 7 -->
+        <div class="telemetry-box" style="background: var(--surface-recessed); border-color: var(--outer-ink);">
+          <div class="toolbar-row">
+            <span class="micro-label ink">Worked AES-128 Single-Block Verification Specimen (Raw Block vs. Live CBC Chaining)</span>
+            <span class="tech-badge mono">16 BYTES = 128 BITS</span>
+          </div>
+          <p class="prose-text" style="font-size: 14.5px;">
+            For a single raw 16-byte plaintext <code class="mono">GITO &amp; PRECIOUS!</code> (<code class="mono">47 49 54 4F 20 26 20 50 52 45 43 49 4F 55 53 21</code>) under 128-bit key
+            <code class="mono">MYMASTERKEY12345</code> (<code class="mono">4D 59 4D 41 53 54 45 52 4B 45 59 31 32 33 34 35</code>):
+            Round 0 XORs <em class="math-var">P ⊕ K<sub>0</sub></em>, Rounds 1–9 apply all four transformations, and Round 10 applies <code class="mono">SubBytes → ShiftRows → AddRoundKey</code> to yield raw ciphertext
+            <code class="mono">CB 93 A1 06 78 FE 66 1D D9 46 7E F0 1D E4 A9 20</code>.
+            <br><span class="prose-muted"><em>Note when testing in the Live Workbench:</em> In <strong>Mode I (CBC)</strong>, Block 0 is first XORed with a fresh 16-byte random IV (<em class="math-var">P<sub>0</sub> ⊕ IV</em>) and followed by a mandatory 16-byte PKCS#7 block (<code class="mono">10 10 … 10</code>), producing 32 randomized ciphertext bytes (+ 16B IV = 48 wire bytes) that decrypt back to <code class="mono">GITO &amp; PRECIOUS!</code> every time.</span>
+          </p>
+        </div>
+      </article>
+
+      <!-- Chapter IV: Complete PyCryptodome & FastAPI Function Reference -->
+      <article class="specimen-card telemetry-section">
+        <header class="telemetry-header">
+          <div>
+            <h2 class="section-heading">IV. Codebase &amp; PyCryptodome Cryptographic Function Reference</h2>
+            <p class="telemetry-subtitle">
+              Line-by-line documentation of every standard library and PyCryptodome function executed by our Python backend.
+            </p>
+          </div>
+          <span class="tech-badge emerald mono">aes_cipher.py &amp; app.py</span>
+        </header>
+
+        <div class="func-ref-grid">
+          <div class="func-card">
+            <code class="func-signature">Crypto.Random.get_random_bytes(N)</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Reads <em class="math-var">N</em> cryptographically unpredictable bytes from the operating system CSPRNG. Generates fresh 16-byte CBC IVs, 12-byte GCM Nonces, and optional sampled secret keys—guaranteeing zero hard-coded keys or reused nonces.
+            </p>
+          </div>
+
+          <div class="func-card">
+            <code class="func-signature">Crypto.Util.Padding.pad(data, 16, style="pkcs7")</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Pads arbitrary-length plaintext bytes in CBC mode to a multiple of <code class="mono">AES.block_size</code> (16 bytes) by appending <em class="math-var">N ∈ [1..16]</em> bytes each holding value <em class="math-var">N</em>. Paired with <code class="mono">unpad(decrypted, 16, style="pkcs7")</code> during decryption.
+            </p>
+          </div>
+
+          <div class="func-card">
+            <code class="func-signature">AES.new(key_bytes, AES.MODE_CBC, iv=iv)</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Initializes the PyCryptodome Rijndael key schedule for 16, 24, or 32-byte keys (10, 12, or 14 rounds) in Cipher Block Chaining mode. <code class="mono">cipher.encrypt(padded)</code> produces chained ciphertext blocks; <code class="mono">cipher.decrypt(ct)</code> reverses the rounds.
+            </p>
+          </div>
+
+          <div class="func-card">
+            <code class="func-signature">AES.new(key_bytes, AES.MODE_GCM, nonce=nonce, mac_len=16)</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Initializes Authenticated Encryption with Associated Data (AEAD). <code class="mono">cipher.encrypt_and_digest(pt)</code> returns <code class="mono">(ciphertext, 16B_auth_tag)</code> without padding; <code class="mono">cipher.decrypt_and_verify(ct, tag)</code> verifies GHASH integrity before returning plaintext.
+            </p>
+          </div>
+
+          <div class="func-card">
+            <code class="func-signature">validate_secret_key(key_raw, key_encoding)</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Custom validation guard in <code class="mono">aes_cipher.py</code> that parses UTF-8 or Hexadecimal user keys, rejects empty or &lt; 128-bit inputs, enforces exact 128/192/256-bit AES sizes, and computes <code class="mono">Nk = len // 4</code> and <code class="mono">Nr = Nk + 6</code>.
+            </p>
+          </div>
+
+          <div class="func-card">
+            <code class="func-signature">FastAPI @app.post("/api/encrypt" &amp; "/api/decrypt")</code>
+            <p class="prose-text prose-muted" style="font-size: 14.5px;">
+              Typed Pydantic endpoints in <code class="mono">app.py</code> connecting the Vanilla JS interface to Python's PyCryptodome engine. Packages self-contained wire payloads (<code class="mono">IV || CT</code> for CBC; <code class="mono">Nonce || CT || Tag</code> for GCM) alongside 4×4 column-major state matrices.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer -->
+    <footer class="editorial-footer">
+      <span class="micro-label">CRYPTOLOGY &amp; CODING THEORY (2307 ST) • PRACTICAL IMPLEMENTATION</span>
+      <span class="micro-label mono">BACKEND: PYTHON FASTAPI + PYCRYPTODOME • ZERO HARD-CODED KEYS</span>
+    </footer>
+
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
