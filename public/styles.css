@@ -131,6 +131,47 @@ button {
   color: var(--deep-ink);
 }
 
+.repo-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--outer-ink);
+  background: var(--specimen-white);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--deep-ink);
+  text-decoration: none;
+  border-radius: 2px;
+  transition: all var(--dur-fast) var(--ease-mechanical);
+}
+
+.repo-link-pill:hover {
+  background: var(--blueprint-cobalt);
+  border-color: var(--blueprint-cobalt);
+  color: var(--on-cobalt);
+}
+
+.footer-repo-link {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--blueprint-cobalt);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-fast) var(--ease-mechanical),
+              color var(--dur-fast) var(--ease-mechanical);
+}
+
+.footer-repo-link:hover {
+  color: var(--deep-ink);
+  border-bottom-color: var(--deep-ink);
+}
+
 .status-dot {
   width: 7px;
   height: 7px;
