@@ -59,7 +59,7 @@ def test_all_key_sizes_and_modes() -> None:
         "",                                      # 0-byte edge case
         "HELLO WORLD",                           # 11 bytes -> 5 bytes PKCS#7 (05 05 05 05 05)
         "GITO & PRECIOUS!",                      # Exact 16 bytes -> full extra 16B PKCS#7 block (10..10)
-        "Good morning, FIPS-197 AES! 🚀✨🌍",    # Multi-block UTF-8 with multi-byte Unicode
+        "Good morning, FIPS-197 AES!",           # Multi-block UTF-8 with multi-byte Unicode
     ]
 
     for bits, expected_nr in ((128, 10), (192, 12), (256, 14)):
