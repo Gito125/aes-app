@@ -1,5 +1,5 @@
 """
-aes_cipher.py — Pure AES-128 / AES-192 / AES-256 Cryptographic Engine
+aes_cipher.py  Pure AES-128 / AES-192 / AES-256 Cryptographic Engine
 Coursework 2: Practical Implementation (Cryptology & Coding Theory - 2307 ST)
 
 Implements symmetric AES encryption and decryption using PyCryptodome with:
@@ -323,7 +323,7 @@ def encrypt_specimen(
             cipher = AES.new(key_bytes, AES.MODE_CBC, iv=iv)
             ciphertext = cipher.encrypt(padded_plaintext)
             wire_payload = ciphertext
-            wire_structure = "Raw Ciphertext Blocks Only (No IV — Deterministic Demo)"
+            wire_structure = "Raw Ciphertext Blocks Only (No IV  Deterministic Demo)"
             iv_label = "(a) Initialization Vector Omitted (Zero-IV: 00…00)"
             iv_badge = "WARNING • DETERMINISTIC (NO IV)"
             iv_hex_list = bytes_to_hex_list(iv)
@@ -527,7 +527,7 @@ def decrypt_specimen(
             recovered_bytes = cipher.decrypt_and_verify(ciphertext, auth_tag)
         except ValueError as exc:
             raise CryptoValidationError(
-                "GHASH Authentication Failed: 128-bit tag mismatch! Wrong secret key or tampered ciphertext detected — plaintext release aborted.",
+                "GHASH Authentication Failed: 128-bit tag mismatch! Wrong secret key or tampered ciphertext detected  plaintext release aborted.",
                 "GHASH_TAG_MISMATCH",
             ) from exc
 

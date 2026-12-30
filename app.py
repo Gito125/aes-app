@@ -46,7 +46,7 @@ class EncryptRequest(BaseModel):
     use_iv: bool = Field(default=True, description="Include fresh 16-byte CSPRNG IV in CBC mode (False = Zero-IV deterministic textbook mode)")
     plaintext: str = Field(default="", description="Input plaintext string in selected encoding")
     plaintext_encoding: Literal["UTF-8", "HEX", "B64", "BIN"] = Field(default="UTF-8")
-    key: str = Field(..., description="User-supplied secret key (128, 192, or 256 bits — never hardcoded)")
+    key: str = Field(..., description="User-supplied secret key (128, 192, or 256 bits  never hardcoded)")
     key_encoding: Literal["UTF-8", "HEX"] = Field(default="UTF-8")
 
 
@@ -134,7 +134,7 @@ def api_decrypt(req: DecryptRequest) -> dict[str, object]:
 
 # ---------------------------------------------------------------------------
 # Static Frontend Serving (Local Uvicorn + Vercel Edge CDN Promotion)
-# Note: Do NOT declare an explicit @app.get("/") route—Vercel promotes `public/`
+# Note: Do NOT declare an explicit @app.get("/") routeVercel promotes `public/`
 # to the Edge CDN and strips `public/` from the serverless bundle, while locally
 # `StaticFiles(..., html=True)` automatically serves `public/index.html` at `/`.
 # ---------------------------------------------------------------------------

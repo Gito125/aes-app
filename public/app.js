@@ -1,5 +1,5 @@
 /**
- * app.js — Vanilla JavaScript Controller for AES Interactive Implementation & State Explorer
+ * app.js  Vanilla JavaScript Controller for AES Interactive Implementation & State Explorer
  *
  * Responsibilities:
  *  1. Connects UI actions (Sample Key, Encrypt, Decrypt) to the Python FastAPI + PyCryptodome backend.
@@ -226,7 +226,7 @@
       mode === "CBC"
         ? state.useIv
           ? "Wire Format: 16B Random IV || Chained Ciphertext Blocks"
-          : "Wire Format: Raw Ciphertext Blocks Only (No IV — Deterministic Demo)"
+          : "Wire Format: Raw Ciphertext Blocks Only (No IV  Deterministic Demo)"
         : "Wire Format: 12B Nonce || CTR Ciphertext || 16B GHASH Tag";
     document.getElementById("wire-total-octets").textContent = "0 BYTES";
     document.getElementById("encrypt-status-note").textContent = "READY";
@@ -252,7 +252,7 @@
     outBox.classList.add("is-placeholder");
     document.getElementById("wire-structure-note").textContent = state.useIv
       ? "Wire Format: 16B Random IV || Chained Ciphertext Blocks"
-      : "Wire Format: Raw Ciphertext Blocks Only (No IV — Deterministic Demo)";
+      : "Wire Format: Raw Ciphertext Blocks Only (No IV  Deterministic Demo)";
     document.getElementById("wire-total-octets").textContent = "0 BYTES";
     document.getElementById("encrypt-status-note").textContent = "READY";
 
@@ -336,11 +336,11 @@
       fillEl.style.width = "100%";
       hideErrorBanner();
     } else if (byteLen < 16) {
-      statusEl.textContent = `${byteLen} / ${targetBytes} BYTES (${bitLen} BITS — MIN 128 BITS)`;
+      statusEl.textContent = `${byteLen} / ${targetBytes} BYTES (${bitLen} BITS  MIN 128 BITS)`;
       shell.classList.add("is-invalid");
       fillEl.classList.add("is-invalid");
     } else {
-      statusEl.textContent = `${byteLen} BYTES (${bitLen} BITS — USE 16, 24, OR 32 B)`;
+      statusEl.textContent = `${byteLen} BYTES (${bitLen} BITS  USE 16, 24, OR 32 B)`;
       shell.classList.add("is-invalid");
       fillEl.classList.add("is-invalid");
     }
@@ -714,7 +714,7 @@
       ptLabel.textContent = `(b) Padded Plaintext Bytes (+${t.padding_count} PKCS#7 Bytes)`;
       pkcsPill.hidden = false;
     } else {
-      ptLabel.textContent = "(b) Unpadded Plaintext Stream (GCM Counter Mode — 0 Padding)";
+      ptLabel.textContent = "(b) Unpadded Plaintext Stream (GCM Counter Mode  0 Padding)";
       pkcsPill.hidden = true;
     }
 
@@ -1363,7 +1363,7 @@
       }
     } catch {
       document.getElementById("engine-health-text").textContent =
-        "BACKEND OFFLINE — START UVICORN";
+        "BACKEND OFFLINE  START UVICORN";
     }
   }
 

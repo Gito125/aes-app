@@ -450,7 +450,7 @@ button {
   color: var(--vermilion);
 }
 
-/* Secret Key Grid — Exact 40px Control Baseline Alignment */
+/* Secret Key Grid  Exact 40px Control Baseline Alignment */
 .key-deck-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -906,7 +906,7 @@ button {
   gap: 6px;
 }
 
-/* Center Pipe Bridge — Generous Archival Paper Breathing Space */
+/* Center Pipe Bridge  Generous Archival Paper Breathing Space */
 .pipe-bridge {
   display: flex;
   flex-direction: column;

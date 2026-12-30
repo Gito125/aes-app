@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Advanced Encryption Standard — Interactive Implementation &amp; State Explorer</title>
+  <title>Advanced Encryption Standard  Interactive Implementation &amp; State Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@
       <div class="header-title-row">
         <div class="title-block">
           <h1 class="monograph-title">
-            Advanced Encryption Standard — Interactive Implementation &amp; State Explorer
+            Advanced Encryption Standard  Interactive Implementation &amp; State Explorer
           </h1>
           <p class="monograph-subtitle">
             An interactive mathematical monograph on the Rijndael block cipher over
@@ -101,13 +101,13 @@
         <!-- Prominent Security Warning When User Disables Random IV -->
         <div id="no-iv-warning-banner" class="security-warning-banner" role="alert" hidden>
           <div>
-            <strong>SECURITY WARNING — DETERMINISTIC NO-IV MODE ACTIVE:</strong>
+            <strong>SECURITY WARNING  DETERMINISTIC NO-IV MODE ACTIVE:</strong>
             Omitting the random 16-byte Initialization Vector sets <code class="mono">IV = 00…00</code>  (equivalent to raw ECB on single blocks). Encrypting the same message twice with the same key will always produce identical ciphertext, leaking plaintext patterns to attackers. Use strictly to reproduce textbook &amp; NIST FIPS-197 worked examples (such as <code class="mono">GITO &amp; PRECIOUS!</code> or <code class="mono">HELLO WORLD</code>).
           </div>
           <button type="button" class="btn-mini" onclick="setUseIv(true)">Restore Random IV</button>
         </div>
 
-        <!-- Secret Key Input Bar (Strictly Zero Hard-Coded Keys — Exact 40px Baseline) -->
+        <!-- Secret Key Input Bar (Strictly Zero Hard-Coded Keys  Exact 40px Baseline) -->
         <div class="key-deck-grid">
           <div class="field-stack">
             <div class="field-label-row">
@@ -492,7 +492,7 @@
                 </tr>
                 <tr>
                   <td>Shared physical key held by sender &amp; receiver</td>
-                  <td><strong>Symmetric Secret Key</strong> (<em class="math-var">K</em> — 128, 192, or 256 bits)</td>
+                  <td><strong>Symmetric Secret Key</strong> (<em class="math-var">K</em>  128, 192, or 256 bits)</td>
                 </tr>
                 <tr>
                   <td>Tamper-evident wax seal on the locked box</td>
@@ -505,8 +505,8 @@
 
         <!-- Important Note on Bytes vs. Octets + Plain-English Glossary -->
         <div class="math-display" style="border-left-color: var(--outer-ink); font-size: 14.5px; line-height: 1.6;">
-          <strong style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">Important Standards Note — Bytes vs. Octets:</strong>
-          Throughout this interface and Python's <code class="mono">PyCryptodome</code> library, data lengths are displayed in <strong>Bytes</strong> (<code class="mono">1 Byte = 8 Bits = 2 Hex Digits</code>). When reading official cryptographic standards such as <strong>NIST FIPS 197</strong>, <strong>SP 800-38A/38D</strong>, or IETF RFCs, you will frequently encounter the word <strong>&ldquo;Octet&rdquo;</strong> instead of &ldquo;Byte.&rdquo; Historically, 1960s–1970s computers occasionally used 6-, 7-, or 9-bit bytes, so standards bodies adopted <em>octet</em> (<em>octo</em> = strictly 8 bits) to avoid ambiguity. In all modern computing, <strong>1 Byte and 1 Octet are 100% identical (8 bits)</strong>—for example, a 128-bit AES block is both <strong>16 Bytes</strong> and <strong>16 Octets</strong>.
+          <strong style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">Important Standards Note  Bytes vs. Octets:</strong>
+          Throughout this interface and Python's <code class="mono">PyCryptodome</code> library, data lengths are displayed in <strong>Bytes</strong> (<code class="mono">1 Byte = 8 Bits = 2 Hex Digits</code>). When reading official cryptographic standards such as <strong>NIST FIPS 197</strong>, <strong>SP 800-38A/38D</strong>, or IETF RFCs, you will frequently encounter the word <strong>&ldquo;Octet&rdquo;</strong> instead of &ldquo;Byte.&rdquo; Historically, 1960s–1970s computers occasionally used 6-, 7-, or 9-bit bytes, so standards bodies adopted <em>octet</em> (<em>octo</em> = strictly 8 bits) to avoid ambiguity. In all modern computing, <strong>1 Byte and 1 Octet are 100% identical (8 bits)</strong>for example, a 128-bit AES block is both <strong>16 Bytes</strong> and <strong>16 Octets</strong>.
         </div>
 
         <div class="field-stack" style="gap: 10px; padding-top: 4px;">
@@ -646,7 +646,7 @@
             </div>
 
             <p class="prose-text prose-muted" style="font-size: 14px;">
-              <strong>Why Round N<sub>r</sub> omits MixColumns:</strong> Nothing follows the final round except <code class="mono">AddRoundKey</code>. Because <code class="mono">MixColumns</code> uses no secret key, an attacker could invert it without knowing the key—and omitting it makes encryption and decryption structurally symmetric.
+              <strong>Why Round N<sub>r</sub> omits MixColumns:</strong> Nothing follows the final round except <code class="mono">AddRoundKey</code>. Because <code class="mono">MixColumns</code> uses no secret key, an attacker could invert it without knowing the keyand omitting it makes encryption and decryption structurally symmetric.
             </p>
           </div>
         </div>
@@ -794,7 +794,7 @@
           <div>
             <h2 class="section-heading">III. Modes of Operation (CBC, CTR, GCM) &amp; Complete Worked Specimen</h2>
             <p class="telemetry-subtitle">
-              How the 128-bit AES block cipher secures arbitrary-length messages—plus the complete single-block verification specimen.
+              How the 128-bit AES block cipher secures arbitrary-length messagesplus the complete single-block verification specimen.
             </p>
           </div>
           <span class="layer-tag math">SP 800-38A &amp; 38D</span>
@@ -827,7 +827,7 @@
               <em>P<sub>i</sub></em> = <em>C<sub>i</sub></em> ⊕ <em>E<sub>K</sub></em>(<em>Nonce</em> ∥ <em>Counter<sub>i</sub></em>)
             </div>
             <p class="prose-text prose-muted" style="font-size: 14px;">
-              <strong>Intuition:</strong> Turns AES into a parallelizable stream cipher by encrypting a Nonce + incrementing counter (<code class="mono">1, 2, 3…</code>) and XORing only as many keystream bits as the message needs—<strong>requiring zero padding</strong>, though still without authentication on its own.
+              <strong>Intuition:</strong> Turns AES into a parallelizable stream cipher by encrypting a Nonce + incrementing counter (<code class="mono">1, 2, 3…</code>) and XORing only as many keystream bits as the message needs<strong>requiring zero padding</strong>, though still without authentication on its own.
             </p>
           </div>
 
@@ -879,7 +879,7 @@
           <div class="func-card">
             <code class="func-signature">Crypto.Random.get_random_bytes(N)</code>
             <p class="prose-text prose-muted" style="font-size: 14.5px;">
-              Reads <em class="math-var">N</em> cryptographically unpredictable bytes from the operating system CSPRNG. Generates fresh 16-byte CBC IVs, 12-byte GCM Nonces, and optional sampled secret keys—guaranteeing zero hard-coded keys or reused nonces.
+              Reads <em class="math-var">N</em> cryptographically unpredictable bytes from the operating system CSPRNG. Generates fresh 16-byte CBC IVs, 12-byte GCM Nonces, and optional sampled secret keysguaranteeing zero hard-coded keys or reused nonces.
             </p>
           </div>
 

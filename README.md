@@ -1,8 +1,8 @@
-# Advanced Encryption Standard (AES) — Interactive Implementation & State Explorer
+# Advanced Encryption Standard (AES)  Interactive Implementation & State Explorer
 
 **Live Web Interface:** [https://aes-app-green.vercel.app/](https://aes-app-green.vercel.app/)  
 **Source Repository:** [https://github.com/Gito125/aes-app](https://github.com/Gito125/aes-app)  
-**Course:** Cryptology and Coding Theory (2307 ST) — Practical Implementation
+**Course:** Cryptology and Coding Theory (2307 ST)  Practical Implementation
 
 ---
 
@@ -12,8 +12,8 @@ An interactive cryptographic workbench and mathematical monograph implementing *
 
 ### Key Capabilities
 - **Dual AES Modes of Operation:**
-  - **Mode I — Cipher Block Chaining (`AES-CBC` + `PKCS#7`):** Encrypts arbitrary-length inputs using 16-byte block chaining with fresh 128-bit OS-CSPRNG Initialization Vectors (`IV`), plus an optional **Omit IV (Textbook Demo)** toggle with an explicit security warning banner for verifying deterministic single-block NIST FIPS-197 / research test vectors.
-  - **Mode II — Galois/Counter Mode (`AES-GCM` + `GHASH`):** Unpadded counter-mode stream encryption paired with a 128-bit authentication tag over $GF(2^{128})$ (`AEAD`) that detects any 1-bit modification prior to plaintext release.
+  - **Mode I  Cipher Block Chaining (`AES-CBC` + `PKCS#7`):** Encrypts arbitrary-length inputs using 16-byte block chaining with fresh 128-bit OS-CSPRNG Initialization Vectors (`IV`), plus an optional **Omit IV (Textbook Demo)** toggle with an explicit security warning banner for verifying deterministic single-block NIST FIPS-197 / research test vectors.
+  - **Mode II  Galois/Counter Mode (`AES-GCM` + `GHASH`):** Unpadded counter-mode stream encryption paired with a 128-bit authentication tag over $GF(2^{128})$ (`AEAD`) that detects any 1-bit modification prior to plaintext release.
 - **Strict Secret Key Validation (Zero Hard-Coded Keys):**
   - Accepts user-supplied keys in **UTF-8** or **Hexadecimal**, enforces the **128-bit (16-byte) minimum** constraint (`128`, `192`, or `256` bits $\rightarrow$ `10`, `12`, or `14` Rijndael rounds), and provides an on-demand **Sample Random Key** generator powered by `Crypto.Random.get_random_bytes()`.
 - **Lossless Multi-Format Views & File I/O:**
@@ -67,7 +67,7 @@ Every cryptographic operation executes on the Python backend in `aes_cipher.py` 
 
 Throughout this application and Python's `PyCryptodome` API (`get_random_bytes`, `len(key_bytes)`), data lengths are labeled in **Bytes** (`1 Byte = 8 Bits = 2 Hexadecimal Digits`).
 
-When consulting official cryptographic specifications such as **NIST FIPS 197** (AES), **NIST SP 800-38A** (CBC/CTR), **NIST SP 800-38D** (GCM), or IETF RFCs, you will frequently see the term **"Octet"** instead of "Byte." Historically, 1960s–1970s computer architectures occasionally used 6-, 7-, or 9-bit bytes, so standards bodies adopted *octet* (*octo* = strictly 8 bits) to remove ambiguity. In all modern computing, **1 Byte and 1 Octet are 100% identical (8 bits)**—for example, a 128-bit AES block or 128-bit key is both **16 Bytes** and **16 Octets**.
+When consulting official cryptographic specifications such as **NIST FIPS 197** (AES), **NIST SP 800-38A** (CBC/CTR), **NIST SP 800-38D** (GCM), or IETF RFCs, you will frequently see the term **"Octet"** instead of "Byte." Historically, 1960s–1970s computer architectures occasionally used 6-, 7-, or 9-bit bytes, so standards bodies adopted *octet* (*octo* = strictly 8 bits) to remove ambiguity. In all modern computing, **1 Byte and 1 Octet are 100% identical (8 bits)**for example, a 128-bit AES block or 128-bit key is both **16 Bytes** and **16 Octets**.
 
 ---
 
